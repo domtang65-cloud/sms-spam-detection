@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>短信垃圾检测 · 演示系统</title>
+  <script src="https://cdn.bootcdn.net/ajax/libs/vue/3.5.13/vue.global.prod.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/vue@3/dist/vue.global.js'"></script>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; background:#f5f6fa; margin:0; padding:40px; }
+    .card { max-width:680px; margin:auto; background:#fff; padding:28px; border-radius:12px;
+            box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    h1 { font-size:22px; margin-top:0; color:#2c3e50; }
+    textarea { width:100%; height:110px; padding:12px; font-size:14px; box-sizing:border-box;
+               border:1px solid #dcdde1; border-radius:6px; resize:vertical; }
+    button { margin-top:14px; padding:10px 24px; background:#2980b9; color:#fff;
+             border:none; border-radius:6px; cursor:pointer; font-size:14px; }
+    button:disabled { background:#b2bec3; }
+    .result { margin-top:20px; padding:16px; border-radius:6px; }
+    .spam { background:#ffecec; color:#c0392b; }
+    .ham  { background:#eafaf1; color:#27ae60; }
+    .meta { font-size:13px; color:#7f8c8d; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="card">
+    <h1>短信垃圾检测演示</h1>
+    <p class="meta">输入短信内容，返回判定结果与垃圾概率</p>
+    <textarea v-model="text" placeholder="例如：FREE entry to win a prize! Call now..."></textarea>
+    <br>
+    <button @click="predict" :disabled="loading">{{ loading ? '检测中...' : '开始检测' }}</button>
+
+    <div v-if="result" class="result" :class="result.label === 'spam' ? 'spam' : 'ham'">
+      <strong>{{ result.label === 'spam' ? '⚠️ 垃圾短信' : '✅ 正常短信' }}</strong>
+      <div class="meta">
+        垃圾概率：{{ (result.spam_probability * 100).toFixed(2) }}%　|　判定阈值：{{ result.threshold }}　|　模型：{{ result.model }}
+      </div>
+    </div>
+    <div v-if="error" class="result spam">{{ error }}</div>
+  </div>
+
+  <script>
+    const { createApp, ref } = Vue;
+    createApp({
+      setup() {
+        const text = ref('');
+        const result = ref(null);
+        const error = ref('');
+        const loading = ref(false);
+
+        async function predict() {
+          if (!text.value.trim()) { error.value = '请输入短信内容'; return; }
+          loading.value = true; error.value = ''; result.value = null;
+          try {
+            const resp = await fetch('http://127.0.0.1:5000/predict', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: text.value })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || '请求失败');
+            result.value = data;
+          } catch (e) {
+            error.value = '调用失败：' + e.message;
+          } finally {
+            loading.value = false;
+          }
+        }
+        return { text, result, error, loading, predict };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

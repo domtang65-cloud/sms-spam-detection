@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# 数据与模型产物（体积大 / 可重新下载或训练，不进仓库）
+data/*
+!data/clean.py
+models/
+bert_ckpt/
+results/
+*.npy
+*.pkl
+*.safetensors
+*.pt
+*.log
+logs/
+
+# 内部材料（面试话术、报告草稿、个人笔记，不公开）
+report/
+错误本*.md
+面试素材*.md
+答辩*.md
+测试记录*.md
+tmp_*
+
+# 其他
+*.zip
+*.csv
